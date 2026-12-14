@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name'); // اسم العنصر
             $table->text('description')->nullable(); // الوصف
             $table->decimal('price', 8, 2)->default(0); // السعر
+            $table->integer('stock')->default(0);// الكمية المتوفرة
             $table->timestamps();
         });
     }

@@ -9,7 +9,7 @@ class ItemController extends Controller
 {
     public function index()
     {
-        $items = Item::all();
+        $items = Item::latest()->get();
         return view('items.index', compact('items'));
     }
 
@@ -20,40 +20,44 @@ class ItemController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
+            'description' => 'nullable|string',
         ]);
 
-        Item::create($request->all());
+        Item::create($validated);
 
-        return redirect()->route('items.index')->with('success', 'تم إضافة العنصر بنجاح!');
+        return redirect()->route('items.index')
+                         ->with('success', 'تمت إضافة المنتج بنجاح.');
     }
 
-    // عرض صفحة تعديل العنصر
     public function edit(Item $item)
     {
         return view('items.edit', compact('item'));
     }
 
-    // حفظ التعديلات في قاعدة البيانات
     public function update(Request $request, Item $item)
     {
-        $request->validate([
-            'name' => 'required',
-            'price' => 'required|numeric',
+        $validated = $request->validate([
+            'name'        => 'required|string|max:255',
+            'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
+            'description' => 'nullable|string',
         ]);
 
-        $item->update($request->all());
+        $item->update($validated);
 
-        return redirect()->route('items.index')->with('success', 'تم تحديث بيانات العنصر بنجاح!');
+        return redirect()->route('items.index')
+                         ->with('success', 'تم تحديث بيانات المنتج بنجاح.');
     }
 
-    // حذف العنصر من قاعدة البيانات
     public function destroy(Item $item)
     {
         $item->delete();
 
-        return redirect()->route('items.index')->with('success', 'تم حذف العنصر بنجاح!');
+        return redirect()->route('items.index')
+                         ->with('success', 'تم حذف المنتج بنجاح.');
     }
 }
